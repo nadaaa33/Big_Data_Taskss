@@ -1,0 +1,46 @@
+const mongoose = require('mongoose');
+
+const studentSchema = new mongoose.Schema({
+    name: { type: String, required: true },
+    department: { type: String, required: true },
+    age: Number,
+    gpa: Number
+});
+
+const Student = mongoose.model('Student', studentSchema);
+
+const run = async () => {
+    try {
+        await mongoose.connect('mongodb://127.0.0.1:27017/studentDB');
+        console.log('Connected to MongoDB successfully');
+
+        const newStudent = await Student.create({
+            name: 'Ahmed Ali',
+            department: 'Computer Science',
+            age: 21,
+            gpa: 3.8
+        });
+        console.log('Created:', newStudent);
+
+        const students = await Student.find({ department: 'Computer Science' });
+        console.log('Read:', students);
+
+        const updatedStudent = await Student.findByIdAndUpdate(
+            newStudent._id,
+            { gpa: 3.9 },
+            { new: true }
+        );
+        console.log('Updated:', updatedStudent);
+
+        const deletedStudent = await Student.findByIdAndDelete(newStudent._id);
+        console.log('Deleted:', deletedStudent);
+
+    } catch (error) {
+        console.error('Error:', error.message);
+    } finally {
+        await mongoose.connection.close();
+        console.log('Database connection closed');
+    }
+};
+
+run();
